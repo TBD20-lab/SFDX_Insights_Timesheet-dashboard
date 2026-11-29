@@ -29,8 +29,11 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -78,6 +81,8 @@ def clean_str(v):
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return None
     s = str(v).strip()
+    if s.upper() in ("#VALUE!", "#N/A", "#REF!", "#NAME?", "#DIV/0!", "#NULL!", "#NUM!", "#SPILL!", "#CALC!"):
+        return None  # Excel error cells
     return s or None
 
 
@@ -89,11 +94,85 @@ def clean_num(v):
     return None if math.isnan(f) else round(f, 4)
 
 
+
+# --------------------------------------------------------------------------- #
+# Excel "data type" cells (e.g. Geography -> Country) are stored as rich values.
+# pandas/openpyxl only see "#VALUE!", so we read the display text ourselves.
+# --------------------------------------------------------------------------- #
+_M = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+_R = "{http://schemas.microsoft.com/office/spreadsheetml/2017/richdata}"
+_REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+
+
+def _col_index(letters: str) -> int:
+    n = 0
+    for ch in letters:
+        n = n * 26 + (ord(ch) - 64)
+    return n - 1
+
+
+def rich_value_texts(xlsx: Path, sheet) -> dict:
+    """Return {(excel_row, col_index0): display_text} for rich-value (data type) cells."""
+    out: dict = {}
+    try:
+        z = zipfile.ZipFile(xlsx)
+        names = set(z.namelist())
+        if "xl/metadata.xml" not in names or "xl/richData/rdrichvalue.xml" not in names:
+            return out
+
+        # locate the worksheet xml
+        wb = ET.fromstring(z.read("xl/workbook.xml"))
+        sheets = list(wb.find(_M + "sheets"))
+        if isinstance(sheet, int):
+            sh = sheets[sheet]
+        else:
+            sh = next(x for x in sheets if x.get("name") == sheet)
+        rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
+        target = rels[sh.get(_REL)]
+        path = target.lstrip("/") if target.startswith("/") else "xl/" + target
+
+        # rich value structures + values
+        structs = [[k.get("n") for k in s_] for s_ in ET.fromstring(z.read("xl/richData/rdrichvaluestructure.xml"))]
+        rvs = list(ET.fromstring(z.read("xl/richData/rdrichvalue.xml")))
+
+        def rv_text(i):
+            rv = rvs[i]
+            keys = structs[int(rv.get("s"))]
+            kids = list(rv)
+            for want in ("_DisplayString", "Text"):
+                if want in keys and keys.index(want) < len(kids):
+                    return (kids[keys.index(want)].text or "").strip() or None
+            return None
+
+        # cell vm (1-based) -> valueMetadata -> futureMetadata -> rich value index
+        meta = ET.fromstring(z.read("xl/metadata.xml"))
+        fut = [int(e.get("i")) for bk in meta.find(_M + "futureMetadata") for e in bk.iter(_R + "rvb")]
+        vmeta = [int(next(iter(bk)).get("v")) for bk in meta.find(_M + "valueMetadata")]
+
+        sheet_xml = z.read(path).decode("utf-8")
+        for m in re.finditer(r'<c r="([A-Z]+)(\d+)"[^>]*?\bvm="(\d+)"', sheet_xml):
+            col, row, vm = m.group(1), int(m.group(2)), int(m.group(3))
+            txt = rv_text(fut[vmeta[vm - 1]])
+            if txt:
+                out[(row, _col_index(col))] = txt
+    except Exception as e:  # never break the dashboard because of this
+        print(f"Note: could not read Excel data-type cells ({e})")
+    return out
+
+
 def read_rows(xlsx: Path, cfg: dict) -> list[dict]:
     sheet = cfg.get("sheet_name") or 0
     df = pd.read_excel(xlsx, sheet_name=sheet)
     df.columns = [str(c).strip() for c in df.columns]
     cols = cfg["columns"]
+
+    # Excel data-type cells (e.g. Country as "Geography") -> real text
+    overrides = rich_value_texts(xlsx, sheet)
+    if overrides:
+        df = df.astype(object)
+        for (xl_row, c0), txt in overrides.items():
+            if 0 <= xl_row - 2 < len(df) and c0 < df.shape[1]:
+                df.iat[xl_row - 2, c0] = txt
 
     missing = [v for v in cols.values() if v not in df.columns]
     if missing:
@@ -121,6 +200,29 @@ def read_rows(xlsx: Path, cfg: dict) -> list[dict]:
         if row.get("contract") and row["contract"].strip().lower() in ("none", "n/a", "-"):
             row["contract"] = None
         rows.append(row)
+    aliases = {k.lower(): v for k, v in cfg.get("country_aliases", {}).items()}
+    for r in rows:
+        if r.get("country"):
+            r["country"] = aliases.get(r["country"].lower(), r["country"])
+    return fill_blanks(rows)
+
+
+def fill_blanks(rows: list[dict]) -> list[dict]:
+    """Fill empty Country / Contract Type cells (e.g. merged or left-blank cells) from other
+    lines of the same site + customer, then of the same site, then of the same customer."""
+    for field in ("country", "contract"):
+        by_pair, by_site, by_cust = {}, {}, {}
+        for r in rows:
+            v = r.get(field)
+            if v and v != "All":
+                by_pair.setdefault((r.get("site"), r.get("customer")), v)
+                by_site.setdefault(r.get("site"), v)
+                by_cust.setdefault(r.get("customer"), v)
+        for r in rows:
+            if not r.get(field):
+                r[field] = (by_pair.get((r.get("site"), r.get("customer")))
+                            or by_site.get(r.get("site"))
+                            or by_cust.get(r.get("customer")))
     return rows
 
 

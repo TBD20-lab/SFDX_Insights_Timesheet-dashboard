@@ -4,12 +4,12 @@
   "sheet_name": null,
   "output": "docs/index.html",
   "logo_dir": "assets",
-
   "work_hours_per_week": 40,
   "work_hours_per_month": null,
   "allocation_limit": 0.6,
-  "non_person_pics": ["Site team"],
-
+  "non_person_pics": [
+    "Site team"
+  ],
   "columns": {
     "platform": "Platform",
     "site": "Site",
@@ -30,17 +30,150 @@
     "monthly_target": "Monthly Target (hrs)",
     "remarks": "Remarks"
   },
-
   "country_positions": {
-    "Zambia":       {"lat": -13.1, "lng": 27.8, "iso": "ZM"},
-    "DRC":          {"lat": -4.0,  "lng": 21.8, "iso": "CD"},
-    "Ivory Coast":  {"lat": 7.5,   "lng": -5.5, "iso": "CI"},
-    "Guinea":       {"lat": 10.9,  "lng": -10.9, "iso": "GN"},
-    "Senegal":      {"lat": 14.5,  "lng": -14.5, "iso": "SN"},
-    "Mauritania":   {"lat": 20.3,  "lng": -10.9, "iso": "MR"},
-    "Burkina Faso": {"lat": 12.3,  "lng": -1.6, "iso": "BF"},
-    "Liberia":      {"lat": 6.4,   "lng": -9.4, "iso": "LR"},
-    "Mali":         {"lat": 17.6,  "lng": -4.0, "iso": "ML"},
-    "Benelux":      {"lat": 50.5,  "lng": 4.8,  "iso": "BE"}
+    "Zambia": {
+      "lat": -13.1,
+      "lng": 27.8,
+      "iso": "ZM"
+    },
+    "DRC": {
+      "lat": -4.0,
+      "lng": 21.8,
+      "iso": "CD"
+    },
+    "Ivory Coast": {
+      "lat": 7.5,
+      "lng": -5.5,
+      "iso": "CI"
+    },
+    "Guinea": {
+      "lat": 10.9,
+      "lng": -10.9,
+      "iso": "GN"
+    },
+    "Senegal": {
+      "lat": 14.5,
+      "lng": -14.5,
+      "iso": "SN"
+    },
+    "Mauritania": {
+      "lat": 20.3,
+      "lng": -10.9,
+      "iso": "MR"
+    },
+    "Burkina Faso": {
+      "lat": 12.3,
+      "lng": -1.6,
+      "iso": "BF"
+    },
+    "Liberia": {
+      "lat": 6.4,
+      "lng": -9.4,
+      "iso": "LR"
+    },
+    "Mali": {
+      "lat": 17.6,
+      "lng": -4.0,
+      "iso": "ML"
+    },
+    "Benelux": {
+      "lat": 50.5,
+      "lng": 4.8,
+      "iso": "BE"
+    },
+    "Ghana": {
+      "lat": 7.9,
+      "lng": -1.0,
+      "iso": "GH"
+    },
+    "Sierra Leone": {
+      "lat": 8.5,
+      "lng": -11.8,
+      "iso": "SL"
+    },
+    "Niger": {
+      "lat": 17.6,
+      "lng": 8.1,
+      "iso": "NE"
+    },
+    "Togo": {
+      "lat": 8.6,
+      "lng": 0.8,
+      "iso": "TG"
+    },
+    "Benin": {
+      "lat": 9.3,
+      "lng": 2.3,
+      "iso": "BJ"
+    },
+    "Nigeria": {
+      "lat": 9.1,
+      "lng": 8.7,
+      "iso": "NG"
+    },
+    "Cameroon": {
+      "lat": 7.4,
+      "lng": 12.4,
+      "iso": "CM"
+    },
+    "Gabon": {
+      "lat": -0.8,
+      "lng": 11.6,
+      "iso": "GA"
+    },
+    "Tanzania": {
+      "lat": -6.4,
+      "lng": 34.9,
+      "iso": "TZ"
+    },
+    "Mozambique": {
+      "lat": -18.7,
+      "lng": 35.5,
+      "iso": "MZ"
+    },
+    "Zimbabwe": {
+      "lat": -19.0,
+      "lng": 29.2,
+      "iso": "ZW"
+    },
+    "Botswana": {
+      "lat": -22.3,
+      "lng": 24.7,
+      "iso": "BW"
+    },
+    "Namibia": {
+      "lat": -22.6,
+      "lng": 17.1,
+      "iso": "NA"
+    },
+    "South Africa": {
+      "lat": -29.0,
+      "lng": 25.1,
+      "iso": "ZA"
+    },
+    "Angola": {
+      "lat": -11.2,
+      "lng": 17.9,
+      "iso": "AO"
+    },
+    "Kenya": {
+      "lat": 0.0,
+      "lng": 37.9,
+      "iso": "KE"
+    }
+  },
+  "country_aliases": {
+    "Democratic Republic of the Congo": "DRC",
+    "Congo (DRC)": "DRC",
+    "DR Congo": "DRC",
+    "Congo, Democratic Republic of the": "DRC",
+    "Congo - Kinshasa": "DRC",
+    "Côte d'Ivoire": "Ivory Coast",
+    "Cote d'Ivoire": "Ivory Coast",
+    "Côte d’Ivoire": "Ivory Coast",
+    "Burkina": "Burkina Faso",
+    "Belgium": "Benelux",
+    "Netherlands": "Benelux",
+    "Luxembourg": "Benelux"
   }
 }

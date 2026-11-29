@@ -115,6 +115,7 @@ header.top{display:flex;align-items:center;gap:22px;flex-wrap:wrap;
 .mk{transform:translate(-50%,-50%);color:#fff;font:800 13px "Montserrat",sans-serif;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .mkname{position:absolute;left:0;white-space:nowrap;color:#cfe3f8;font:600 10px "Montserrat",sans-serif;pointer-events:none;
   text-shadow:0 1px 4px #04101f,0 0 6px #04101f}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(195deg) brightness(.82) contrast(.92) saturate(.7)}
 .leaflet-control-attribution{background:rgba(6,20,40,.7)!important;color:#7f97b5!important;font-size:9px}
 .leaflet-control-attribution a{color:#9fc3ee!important}
 .leaflet-control-zoom a{background:#0b2447!important;color:#fff!important;border-color:rgba(255,255,255,.15)!important}
@@ -356,15 +357,11 @@ function render(){
   const byCat = {SLA:[], Direct:[], FOC:[], Other:[]};
   for(const r of contracts.values()) byCat[category(r.contract)].push(r);
   const nCountries = l => uniq(l.map(r=>r.country).filter(c=>c && c!=="All")).length;
-  const slaPlus = byCat.SLA.filter(r=>/^sla\+/i.test(r.contract)).length;
-  const slaMinus = byCat.SLA.filter(r=>/^sla-/i.test(r.contract)).length;
-  const slaOther = byCat.SLA.length - slaPlus - slaMinus;
   const tile = (label, val, sub, color) =>
     `<div class="kpi" style="--accent:${color}"><div class="lbl">${label}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
   $("kpis").innerHTML =
-    tile("SLA contracts", byCat.SLA.length,
-         `SLA+ ${slaPlus} &middot; SLA- ${slaMinus}` + (slaOther ? ` &middot; unconfirmed ${slaOther}` : ""), COLORS.SLA) +
-    tile("Direct sales", byCat.Direct.length, `across ${nCountries(byCat.Direct)} countries`, COLORS.Direct) +
+    tile("SLA contracts", byCat.SLA.length, `across ${nCountries(byCat.SLA)} countr${nCountries(byCat.SLA)===1?"y":"ies"}`, COLORS.SLA) +
+    tile("Direct sales", byCat.Direct.length, `across ${nCountries(byCat.Direct)} countr${nCountries(byCat.Direct)===1?"y":"ies"}`, COLORS.Direct) +
     tile("FOC (free of charge)", byCat.FOC.length, `across ${nCountries(byCat.FOC)} countr${nCountries(byCat.FOC)===1?"y":"ies"}`, COLORS.FOC) +
     tile("Reports produced", rows.length, `${uniq(rows.map(r=>r.customer)).length} customers &middot; ${uniq(rows.map(r=>r.site)).length} sites`, "#94a3b8") +
     tile(`Hours per ${per()}`, fmt(totalHours, 1), `spent on reporting${byCat.Other.length?` &middot; ${byCat.Other.length} unclassified contract${byCat.Other.length>1?"s":""}`:""}`, "#e2e8f0");
@@ -444,6 +441,8 @@ function renderDonut(h, total){
 }
 
 /* ======================= map ======================= */
+// Free OpenStreetMap tiles (no key). Darkened with CSS (.leaflet-tile-pane filter). Swap the URL to use another provider.
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 let map, layer;
 function renderMap(rows){
   const geo = DATA.geo;
@@ -461,8 +460,7 @@ function renderMap(rows){
   }
   if(!map){
     map = L.map("map",{scrollWheelZoom:false,worldCopyJump:true,minZoom:2,zoomControl:true}).setView([5,10],3);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-      {attribution:"&copy; OpenStreetMap contributors &copy; CARTO",maxZoom:8}).addTo(map);
+    L.tileLayer(TILE_URL,{attribution:"&copy; OpenStreetMap contributors",maxZoom:8}).addTo(map);
     layer = L.layerGroup().addTo(map);
   }
   layer.clearLayers();
