@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
 :root{
   --bg1:#061428; --bg2:#0b2447; --card:rgba(255,255,255,.045); --card-b:rgba(255,255,255,.09);
@@ -55,7 +54,7 @@ header.top{display:flex;align-items:center;gap:22px;flex-wrap:wrap;
   background:rgba(6,20,40,.72);backdrop-filter:blur(6px);border:1px solid var(--card-b);border-radius:12px;padding:10px 14px}
 .maptitle b{display:block;font-size:13px;font-weight:700}
 .maptitle span{font-size:11px;color:var(--ink2);font-weight:500}
-.nomap{position:absolute;z-index:500;left:16px;bottom:14px;right:16px;display:none;font-size:11px;color:var(--ink2);
+.nomap{position:absolute;z-index:500;left:16px;bottom:14px;right:210px;display:none;font-size:11px;color:var(--ink2);
   background:rgba(6,20,40,.72);border:1px solid var(--card-b);border-radius:10px;padding:7px 12px}
 .mapfail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;color:var(--ink2);font-size:13px}
 .kpis{display:flex;flex-direction:column;gap:12px}
@@ -103,22 +102,25 @@ header.top{display:flex;align-items:center;gap:22px;flex-wrap:wrap;
 .dlegend em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:600}
 .dlegend b{font-variant-numeric:tabular-nums}
 
-/* ---------- map tooltip / labels ---------- */
-.leaflet-tooltip.sfdx-tip{background:#0b2447;color:var(--ink);border:1px solid rgba(255,255,255,.18);border-radius:12px;
-  box-shadow:0 8px 30px rgba(0,0,0,.45);padding:11px 14px;font-family:"Montserrat",sans-serif}
-.leaflet-tooltip-top.sfdx-tip:before{border-top-color:#0b2447}
+/* ---------- map (own SVG, no tiles) ---------- */
+#map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.base{fill:#10294a;stroke:rgba(255,255,255,.10);stroke-width:.7}
+.cty{stroke:#bfe9ff;stroke-width:1.3;cursor:pointer;transition:filter .15s}
+.cty:hover,.cty.hov{filter:brightness(1.3) drop-shadow(0 0 8px rgba(56,189,248,.7));stroke-width:2}
+.clabel{font-family:"Montserrat",sans-serif;pointer-events:none;paint-order:stroke;stroke:#04101f;stroke-width:3.5px;stroke-linejoin:round}
+.clabel .n{font-size:11px;font-weight:700;fill:#fff}
+.clabel .c{font-size:10px;font-weight:600;fill:#a5e1ff}
+#maptip{position:absolute;z-index:600;display:none;pointer-events:none;background:#0b2447;color:var(--ink);border:1px solid rgba(255,255,255,.18);
+  border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:11px 14px;font-size:12px;max-width:260px}
 .maptip b{font-size:13px;font-weight:700}
 .maptip table{margin-top:6px;border-collapse:collapse;font-size:11.5px;font-weight:500}
 .maptip td{padding:2px 14px 2px 0;color:var(--ink2)}
 .maptip td:last-child{font-weight:700;text-align:right;padding-right:0;color:#fff}
-.maptip .cust{margin-top:6px;color:var(--ink2);max-width:230px;white-space:normal;line-height:1.4;font-size:11px}
-.mk{transform:translate(-50%,-50%);color:#fff;font:800 13px "Montserrat",sans-serif;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.mkname{position:absolute;left:0;white-space:nowrap;color:#cfe3f8;font:600 10px "Montserrat",sans-serif;pointer-events:none;
-  text-shadow:0 1px 4px #04101f,0 0 6px #04101f}
-.leaflet-tile-pane{filter:invert(1) hue-rotate(195deg) brightness(.82) contrast(.92) saturate(.7)}
-.leaflet-control-attribution{background:rgba(6,20,40,.7)!important;color:#7f97b5!important;font-size:9px}
-.leaflet-control-attribution a{color:#9fc3ee!important}
-.leaflet-control-zoom a{background:#0b2447!important;color:#fff!important;border-color:rgba(255,255,255,.15)!important}
+.maptip .cust{margin-top:6px;color:var(--ink2);white-space:normal;line-height:1.4;font-size:11px}
+.maplegend{position:absolute;z-index:500;right:16px;bottom:14px;background:rgba(6,20,40,.72);backdrop-filter:blur(6px);border:1px solid var(--card-b);
+  border-radius:10px;padding:8px 12px;font-size:10px;font-weight:600;color:var(--ink2);width:170px}
+.maplegend i{display:block;height:7px;border-radius:4px;margin:5px 0 4px;background:linear-gradient(90deg,#1d6fa5,#38bdf8)}
+.maplegend div{display:flex;justify-content:space-between}
 
 /* ---------- footer ---------- */
 .notes{font-size:11.5px;color:var(--ink2);line-height:1.7;font-weight:500}
@@ -205,8 +207,10 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-
   <section class="hero">
     <div class="mapcard">
       <div id="map"></div>
-      <div class="maptitle"><b>Where our contracts are</b><span>Bigger circle = more reports. Hover for details.</span></div>
+      <div class="maptitle"><b>Where our contracts are</b><span>Highlighted countries have active reporting. Hover for details.</span></div>
       <div class="nomap" id="nomap"></div>
+      <div class="maplegend"><span>Number of reports</span><i></i><div><span>Fewer</span><span>More</span></div></div>
+      <div id="maptip"></div>
     </div>
     <div class="kpis" id="kpis"></div>
   </section>
@@ -258,7 +262,6 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-
   <footer><span id="foot1"></span><span>Source: Master sheet - Report Allocation (BIA GROUP)</span></footer>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 "use strict";
 const ENC = __PAYLOAD__;
@@ -440,10 +443,29 @@ function renderDonut(h, total){
     `<div><i style="background:${COLORS[k]}"></i>${CAT_LABEL[k]}<em><b style="color:#fff">${fmt(h[k],1)} h</b> &middot; ${total>0?fmt(h[k]/total*100,0):0}%</em></div>`).join("");
 }
 
-/* ======================= map ======================= */
-// Free OpenStreetMap tiles (no key). Darkened with CSS (.leaflet-tile-pane filter). Swap the URL to use another provider.
-const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-let map, layer;
+/* ======================= map (plain SVG, country outlines fetched in the browser) ======================= */
+const GEO_SOURCES = [
+  "https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json",
+  "https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json",
+  "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_110m_admin_0_countries.geojson"
+];
+let geoPromise = null, mapToken = 0, lastMap = null;
+function loadGeo(){
+  if(!geoPromise) geoPromise = (async()=>{
+    for(const u of GEO_SOURCES){
+      try{ const r = await fetch(u); if(!r.ok) continue; const j = await r.json();
+           if(j && Array.isArray(j.features) && j.features.length > 50) return j; }catch(e){}
+    }
+    return null;
+  })();
+  return geoPromise;
+}
+const mercY = lat => Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360))*180/Math.PI;
+const polysOf = g => !g ? [] : g.type==="Polygon" ? [g.coordinates] : g.type==="MultiPolygon" ? g.coordinates : [];
+const featIds = f => { const p=f.properties||{}; return [f.id,p.ISO_A3,p.iso_a3,p.ADM0_A3,p["ISO3166-1-Alpha-3"]].filter(Boolean).map(s=>String(s).toUpperCase()); };
+const featNames = f => { const p=f.properties||{}; return [p.name,p.NAME,p.ADMIN,p.NAME_LONG,p.name_long].filter(Boolean).map(s=>String(s).toLowerCase()); };
+const mixColor = t => { const a=[29,111,165], b=[56,189,248]; return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")"; };
+
 function renderMap(rows){
   const geo = DATA.geo;
   const byC = sumBy(rows.filter(r=>geo[r.country]), r=>r.country).sort((a,b)=>b.reports-a.reports);
@@ -452,39 +474,106 @@ function renderMap(rows){
   if(unmapped.length){ nm.style.display="block";
     nm.textContent = `${unmapped.length} report line(s) are not shown on the map because no single country is set (${uniq(unmapped.map(r=>r.country||"blank")).join(", ")}).`;
   } else nm.style.display="none";
-
-  if(typeof L === "undefined"){
-    $("map").innerHTML = '<div class="mapfail">The map could not load (no internet access to the map service).<br>Countries: ' +
-      esc(byC.map(c=>`${c.key} (${c.reports} reports)`).join(" · ")) + '</div>';
-    return;
-  }
-  if(!map){
-    map = L.map("map",{scrollWheelZoom:false,worldCopyJump:true,minZoom:2,zoomControl:true}).setView([5,10],3);
-    L.tileLayer(TILE_URL,{attribution:"&copy; OpenStreetMap contributors",maxZoom:8}).addTo(map);
-    layer = L.layerGroup().addTo(map);
-  }
-  layer.clearLayers();
-  const maxR = Math.max(...byC.map(c=>c.reports),1);
-  const pts = [];
-  for(const c of byC){
-    const g = geo[c.key]; pts.push([g.lat,g.lng]);
-    const cu = uniq(c.rows.map(r=>r.customer));
-    const nSites = uniq(c.rows.map(r=>r.site)).length;
-    const radius = 13 + 24*Math.sqrt(c.reports/maxR);
-    const mk = L.circleMarker([g.lat,g.lng],{radius,color:"#7dd3fc",weight:2,fillColor:"#0ea5e9",fillOpacity:.55}).addTo(layer);
-    mk.bindTooltip(
-      `<div class="maptip"><b>${esc(c.key)}</b><table>
-        <tr><td>Reports</td><td>${c.reports}</td></tr>
-        <tr><td>Customers</td><td>${cu.length}</td></tr>
-        <tr><td>Sites</td><td>${nSites}</td></tr>
-        <tr><td>Hours per ${per()}</td><td>${fmt(c.hours,1)}</td></tr></table>
-        <div class="cust">${esc(cu.join(", "))}</div></div>`, {direction:"top",sticky:false,opacity:1,className:"sfdx-tip"});
-    L.marker([g.lat,g.lng],{interactive:false,icon:L.divIcon({className:"",iconSize:[0,0],
-      html:`<div class="mk">${c.reports}</div><div class="mkname" style="transform:translate(-50%,${radius+4}px)">${esc(c.key)}</div>`})}).addTo(layer);
-  }
-  if(pts.length) map.fitBounds(pts,{padding:[60,60],maxZoom:5});
-  setTimeout(()=>map.invalidateSize(),50);
+  const token = ++mapToken;
+  lastMap = byC;
+  drawMap(byC, null);                       // immediate (circles) so the map is never empty
+  loadGeo().then(g => { if(token === mapToken && g) drawMap(byC, g); });
 }
+
+function drawMap(byC, world){
+  const el = $("map"), W = el.clientWidth || 900, H = el.clientHeight || 560;
+  if(!byC.length){ el.innerHTML = '<div class="mapfail">No countries to show for this selection.</div>'; return; }
+
+  // match countries to outlines
+  const items = byC.map(c=>{
+    const g = DATA.geo[c.key];
+    const iso = (g.iso3||[]).map(s=>s.toUpperCase()), names = (g.names||[c.key]).map(s=>s.toLowerCase());
+    const feats = world ? world.features.filter(f=>featIds(f).some(i=>iso.includes(i)) || featNames(f).some(n=>names.includes(n))) : [];
+    return {c, g, feats};
+  });
+
+  // bounds in (lon, mercator-y)
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  const grow = (lon,lat)=>{ const y=mercY(lat); minX=Math.min(minX,lon); maxX=Math.max(maxX,lon); minY=Math.min(minY,y); maxY=Math.max(maxY,y); };
+  for(const it of items){
+    if(it.feats.length) it.feats.forEach(f=>polysOf(f.geometry).forEach(p=>p[0].forEach(pt=>grow(pt[0],pt[1]))));
+    else grow(it.g.lng, it.g.lat);
+  }
+  const pad = 70, spanX = Math.max(maxX-minX, 6), spanY = Math.max(maxY-minY, 6);
+  const s = Math.min((W-2*pad)/spanX, (H-2*pad)/spanY, 34);
+  const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
+  const px = lon => (lon-cx)*s + W/2, py = lat => -(mercY(lat)-cy)*s + H/2;
+
+  const ringPath = ring => "M"+ring.map(pt=>px(pt[0]).toFixed(1)+" "+py(pt[1]).toFixed(1)).join("L")+"Z";
+  const polyPath = poly => poly.map(ringPath).join("");
+
+  // base layer: every other country in view (quiet context)
+  let base = "";
+  if(world){
+    const used = new Set(items.flatMap(it=>it.feats));
+    for(const f of world.features){
+      if(used.has(f)) continue;
+      let d = "";
+      for(const poly of polysOf(f.geometry)){
+        const o = poly[0]; let lo=1e9,hi=-1e9; for(const pt of o){ lo=Math.min(lo,pt[0]); hi=Math.max(hi,pt[0]); }
+        if(hi-lo > 180) continue;                                   // skip antimeridian-crossing shapes
+        const x0=px(lo), x1=px(hi); if(x1 < -40 || x0 > W+40) continue;
+        d += polyPath(poly);
+      }
+      if(d) base += `<path class="base" fill-rule="evenodd" d="${d}"/>`;
+    }
+  }
+
+  const maxR = Math.max(...byC.map(c=>c.reports), 1);
+  let shapes = "", labels = "";
+  items.forEach((it,i)=>{
+    const t = Math.sqrt(it.c.reports/maxR);
+    const fill = mixColor(t);
+    let lx, ly, small = false;
+    if(it.feats.length){
+      let d = "", best = null, bestA = -1, bx0 = 1e9, bx1 = -1e9;
+      it.feats.forEach(f=>polysOf(f.geometry).forEach(poly=>{
+        d += polyPath(poly);
+        const pts = poly[0].map(pt=>[px(pt[0]), py(pt[1])]);
+        pts.forEach(p=>{ bx0=Math.min(bx0,p[0]); bx1=Math.max(bx1,p[0]); });
+        let A=0, Cx=0, Cy=0;
+        for(let k=0;k<pts.length;k++){ const [x0,y0]=pts[k], [x1,y1]=pts[(k+1)%pts.length]; const cr=x0*y1-x1*y0; A+=cr; Cx+=(x0+x1)*cr; Cy+=(y0+y1)*cr; }
+        A/=2; if(Math.abs(A) > bestA && A !== 0){ bestA=Math.abs(A); best=[Cx/(6*A), Cy/(6*A)]; }
+      }));
+      shapes += `<path class="cty" data-i="${i}" fill-rule="evenodd" fill="${fill}" d="${d}"/>`;
+      [lx,ly] = best || [px(it.g.lng), py(it.g.lat)];
+      small = (bx1-bx0) < 85;          // small country: name only (count is in the hover card)
+    } else {
+      lx = px(it.g.lng); ly = py(it.g.lat);
+      shapes += `<circle class="cty" data-i="${i}" cx="${lx}" cy="${ly}" r="${14+22*t}" fill="${fill}" fill-opacity=".8"/>`;
+    }
+    labels += small
+      ? `<text class="clabel" text-anchor="middle" x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}"><tspan class="n">${esc(it.c.key)}</tspan></text>`
+      : `<text class="clabel" text-anchor="middle" x="${lx.toFixed(1)}" y="${(ly-1).toFixed(1)}"><tspan class="n">${esc(it.c.key)}</tspan><tspan class="c" x="${lx.toFixed(1)}" dy="12">${it.c.reports} report${it.c.reports===1?"":"s"}</tspan></text>`;
+  });
+
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of countries with active reporting">${base}${shapes}${labels}</svg>`;
+
+  // hover tooltip
+  const tip = $("maptip"), card = el.parentElement;
+  const html = it => { const c=it.c, cu=uniq(c.rows.map(r=>r.customer));
+    return `<div class="maptip"><b>${esc(c.key)}</b><table>
+      <tr><td>Reports</td><td>${c.reports}</td></tr><tr><td>Customers</td><td>${cu.length}</td></tr>
+      <tr><td>Sites</td><td>${uniq(c.rows.map(r=>r.site)).length}</td></tr>
+      <tr><td>Hours per ${per()}</td><td>${fmt(c.hours,1)}</td></tr></table>
+      <div class="cust">${esc(cu.join(", "))}</div></div>`; };
+  const place = ev => { const r = card.getBoundingClientRect(); let x = ev.clientX - r.left + 16, y = ev.clientY - r.top + 16;
+    if(x + tip.offsetWidth > r.width - 8) x = ev.clientX - r.left - tip.offsetWidth - 16;
+    if(y + tip.offsetHeight > r.height - 8) y = ev.clientY - r.top - tip.offsetHeight - 16;
+    tip.style.left = Math.max(8,x)+"px"; tip.style.top = Math.max(8,y)+"px"; };
+  el.querySelectorAll(".cty").forEach(n=>{
+    const it = items[+n.dataset.i];
+    n.addEventListener("pointerenter", ev=>{ tip.innerHTML = html(it); tip.style.display = "block"; place(ev); });
+    n.addEventListener("pointermove", place);
+    n.addEventListener("pointerleave", ()=>{ tip.style.display = "none"; });
+  });
+}
+let rsz; window.addEventListener("resize", ()=>{ clearTimeout(rsz); rsz = setTimeout(()=>{ if(lastMap && $("app").style.display==="block") loadGeo().then(g=>drawMap(lastMap,g)); }, 200); });
 
 /* ======================= controls / start ======================= */
 function wire(segId, key){

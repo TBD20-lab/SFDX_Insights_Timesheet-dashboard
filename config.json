@@ -34,132 +34,298 @@
     "Zambia": {
       "lat": -13.1,
       "lng": 27.8,
-      "iso": "ZM"
+      "iso": "ZM",
+      "iso3": [
+        "ZMB"
+      ],
+      "names": [
+        "Zambia"
+      ]
     },
     "DRC": {
       "lat": -4.0,
       "lng": 21.8,
-      "iso": "CD"
+      "iso": "CD",
+      "iso3": [
+        "COD"
+      ],
+      "names": [
+        "Democratic Republic of the Congo",
+        "Dem. Rep. Congo",
+        "Congo (Kinshasa)",
+        "Democratic Republic of Congo"
+      ]
     },
     "Ivory Coast": {
       "lat": 7.5,
       "lng": -5.5,
-      "iso": "CI"
+      "iso": "CI",
+      "iso3": [
+        "CIV"
+      ],
+      "names": [
+        "Ivory Coast",
+        "Côte d'Ivoire",
+        "Cote d'Ivoire"
+      ]
     },
     "Guinea": {
       "lat": 10.9,
       "lng": -10.9,
-      "iso": "GN"
+      "iso": "GN",
+      "iso3": [
+        "GIN"
+      ],
+      "names": [
+        "Guinea"
+      ]
     },
     "Senegal": {
       "lat": 14.5,
       "lng": -14.5,
-      "iso": "SN"
+      "iso": "SN",
+      "iso3": [
+        "SEN"
+      ],
+      "names": [
+        "Senegal"
+      ]
     },
     "Mauritania": {
       "lat": 20.3,
       "lng": -10.9,
-      "iso": "MR"
+      "iso": "MR",
+      "iso3": [
+        "MRT"
+      ],
+      "names": [
+        "Mauritania"
+      ]
     },
     "Burkina Faso": {
       "lat": 12.3,
       "lng": -1.6,
-      "iso": "BF"
+      "iso": "BF",
+      "iso3": [
+        "BFA"
+      ],
+      "names": [
+        "Burkina Faso"
+      ]
     },
     "Liberia": {
       "lat": 6.4,
       "lng": -9.4,
-      "iso": "LR"
+      "iso": "LR",
+      "iso3": [
+        "LBR"
+      ],
+      "names": [
+        "Liberia"
+      ]
     },
     "Mali": {
       "lat": 17.6,
       "lng": -4.0,
-      "iso": "ML"
+      "iso": "ML",
+      "iso3": [
+        "MLI"
+      ],
+      "names": [
+        "Mali"
+      ]
     },
     "Benelux": {
       "lat": 50.5,
       "lng": 4.8,
-      "iso": "BE"
+      "iso": "BE",
+      "iso3": [
+        "BEL",
+        "NLD",
+        "LUX"
+      ],
+      "names": [
+        "Belgium",
+        "Netherlands",
+        "Luxembourg"
+      ]
     },
     "Ghana": {
       "lat": 7.9,
       "lng": -1.0,
-      "iso": "GH"
+      "iso": "GH",
+      "iso3": [
+        "GHA"
+      ],
+      "names": [
+        "Ghana"
+      ]
     },
     "Sierra Leone": {
       "lat": 8.5,
       "lng": -11.8,
-      "iso": "SL"
+      "iso": "SL",
+      "iso3": [
+        "SLE"
+      ],
+      "names": [
+        "Sierra Leone"
+      ]
     },
     "Niger": {
       "lat": 17.6,
       "lng": 8.1,
-      "iso": "NE"
+      "iso": "NE",
+      "iso3": [
+        "NER"
+      ],
+      "names": [
+        "Niger"
+      ]
     },
     "Togo": {
       "lat": 8.6,
       "lng": 0.8,
-      "iso": "TG"
+      "iso": "TG",
+      "iso3": [
+        "TGO"
+      ],
+      "names": [
+        "Togo"
+      ]
     },
     "Benin": {
       "lat": 9.3,
       "lng": 2.3,
-      "iso": "BJ"
+      "iso": "BJ",
+      "iso3": [
+        "BEN"
+      ],
+      "names": [
+        "Benin"
+      ]
     },
     "Nigeria": {
       "lat": 9.1,
       "lng": 8.7,
-      "iso": "NG"
+      "iso": "NG",
+      "iso3": [
+        "NGA"
+      ],
+      "names": [
+        "Nigeria"
+      ]
     },
     "Cameroon": {
       "lat": 7.4,
       "lng": 12.4,
-      "iso": "CM"
+      "iso": "CM",
+      "iso3": [
+        "CMR"
+      ],
+      "names": [
+        "Cameroon"
+      ]
     },
     "Gabon": {
       "lat": -0.8,
       "lng": 11.6,
-      "iso": "GA"
+      "iso": "GA",
+      "iso3": [
+        "GAB"
+      ],
+      "names": [
+        "Gabon"
+      ]
     },
     "Tanzania": {
       "lat": -6.4,
       "lng": 34.9,
-      "iso": "TZ"
+      "iso": "TZ",
+      "iso3": [
+        "TZA"
+      ],
+      "names": [
+        "Tanzania",
+        "United Republic of Tanzania"
+      ]
     },
     "Mozambique": {
       "lat": -18.7,
       "lng": 35.5,
-      "iso": "MZ"
+      "iso": "MZ",
+      "iso3": [
+        "MOZ"
+      ],
+      "names": [
+        "Mozambique"
+      ]
     },
     "Zimbabwe": {
       "lat": -19.0,
       "lng": 29.2,
-      "iso": "ZW"
+      "iso": "ZW",
+      "iso3": [
+        "ZWE"
+      ],
+      "names": [
+        "Zimbabwe"
+      ]
     },
     "Botswana": {
       "lat": -22.3,
       "lng": 24.7,
-      "iso": "BW"
+      "iso": "BW",
+      "iso3": [
+        "BWA"
+      ],
+      "names": [
+        "Botswana"
+      ]
     },
     "Namibia": {
       "lat": -22.6,
       "lng": 17.1,
-      "iso": "NA"
+      "iso": "NA",
+      "iso3": [
+        "NAM"
+      ],
+      "names": [
+        "Namibia"
+      ]
     },
     "South Africa": {
       "lat": -29.0,
       "lng": 25.1,
-      "iso": "ZA"
+      "iso": "ZA",
+      "iso3": [
+        "ZAF"
+      ],
+      "names": [
+        "South Africa"
+      ]
     },
     "Angola": {
       "lat": -11.2,
       "lng": 17.9,
-      "iso": "AO"
+      "iso": "AO",
+      "iso3": [
+        "AGO"
+      ],
+      "names": [
+        "Angola"
+      ]
     },
     "Kenya": {
       "lat": 0.0,
       "lng": 37.9,
-      "iso": "KE"
+      "iso": "KE",
+      "iso3": [
+        "KEN"
+      ],
+      "names": [
+        "Kenya"
+      ]
     }
   },
   "country_aliases": {
