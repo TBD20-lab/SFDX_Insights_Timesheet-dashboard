@@ -1,0 +1,46 @@
+{
+  "title": "SmartFleetDX Insights - Report Allocation Timesheet",
+  "source": "data/Master sheet - Report Allocation.xlsx",
+  "sheet_name": null,
+  "output": "docs/index.html",
+  "logo_dir": "assets",
+
+  "work_hours_per_week": 40,
+  "work_hours_per_month": null,
+  "allocation_limit": 0.6,
+  "non_person_pics": ["Site team"],
+
+  "columns": {
+    "platform": "Platform",
+    "site": "Site",
+    "customer": "Customer",
+    "fleet": "Fleet No.",
+    "contract": "Contract Type",
+    "report": "Reports Description",
+    "country": "Country",
+    "frequency": "Freqeuncy",
+    "status": "Status",
+    "submission": "Submission",
+    "pic": "PIC",
+    "actual": "Actual Time (hrs)",
+    "target": "Target Time (hrs)",
+    "weekly": "Weekly - Actual Time (hrs)",
+    "weekly_target": "Weekly Target Time (hrs)",
+    "monthly": "Monthly Actual (hrs)",
+    "monthly_target": "Monthly Target (hrs)",
+    "remarks": "Remarks"
+  },
+
+  "country_positions": {
+    "Zambia":       {"lat": -13.1, "lng": 27.8, "iso": "ZM"},
+    "DRC":          {"lat": -4.0,  "lng": 21.8, "iso": "CD"},
+    "Ivory Coast":  {"lat": 7.5,   "lng": -5.5, "iso": "CI"},
+    "Guinea":       {"lat": 10.9,  "lng": -10.9, "iso": "GN"},
+    "Senegal":      {"lat": 14.5,  "lng": -14.5, "iso": "SN"},
+    "Mauritania":   {"lat": 20.3,  "lng": -10.9, "iso": "MR"},
+    "Burkina Faso": {"lat": 12.3,  "lng": -1.6, "iso": "BF"},
+    "Liberia":      {"lat": 6.4,   "lng": -9.4, "iso": "LR"},
+    "Mali":         {"lat": 17.6,  "lng": -4.0, "iso": "ML"},
+    "Benelux":      {"lat": 50.5,  "lng": 4.8,  "iso": "BE"}
+  }
+}

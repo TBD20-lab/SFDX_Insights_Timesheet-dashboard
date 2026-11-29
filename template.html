@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{
+  --bg:#f3f6f9; --card:#ffffff; --ink:#0f2437; --ink2:#51657a; --line:#dde5ec;
+  --navy:#12355b; --teal:#0e7c86; --amber:#d98b1c; --grey:#9aa7b2;
+  --ok:#1f9d6b; --warn:#d98b1c; --bad:#c8372d;
+  --c-sla:#0e7c86; --c-direct:#12355b; --c-foc:#d98b1c; --c-other:#9aa7b2;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 24px 40px}
+
+/* ---------- header ---------- */
+header.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 22px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{height:48px;max-width:220px;object-fit:contain;display:block}
+.wordmark{font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--navy)}
+.wordmark b{color:var(--teal)}
+.titles{flex:1;min-width:260px;border-left:1px solid var(--line);padding-left:20px}
+.titles h1{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.titles p{margin:4px 0 0;color:var(--ink2);font-size:13px}
+.controls{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.ctl label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-bottom:5px}
+.seg{display:inline-flex;background:#e9eff4;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);
+  padding:7px 14px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--navy);box-shadow:0 1px 3px rgba(15,36,55,.15)}
+.seg button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+
+/* ---------- KPI tiles ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  border-top:4px solid var(--grey)}
+.kpi .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.kpi .val{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12.5px;color:var(--ink2);min-height:18px}
+
+/* ---------- cards ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;min-width:0}
+.card h2{margin:0;font-size:16px;letter-spacing:-.005em}
+.card .hint{margin:3px 0 14px;color:var(--ink2);font-size:13px;line-height:1.45}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:-4px 0 12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- bars ---------- */
+.bars{display:flex;flex-direction:column;gap:9px}
+.scroll{max-height:560px;overflow:auto;padding-right:6px}
+.brow{display:grid;grid-template-columns:minmax(110px,190px) 1fr 74px;align-items:center;gap:10px;font-size:13px}
+.brow .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .name small{display:block;color:var(--ink2);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.brow .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.track{position:relative;height:20px;background:#eef3f7;border-radius:6px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;min-width:2px;transition:width .35s ease}
+.limitline{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--bad)}
+.limitline span{position:absolute;top:-17px;left:4px;font-size:10.5px;font-weight:700;color:var(--bad);white-space:nowrap}
+.people .brow{grid-template-columns:minmax(130px,200px) 1fr 170px;padding-top:2px}
+.people .track{height:24px;margin-top:14px}
+.people .brow .name{margin-top:14px;line-height:1.2}.people .brow .num{margin-top:14px}.people .name small{overflow:visible}
+.people .num small{display:block;font-weight:500;color:var(--ink2);font-size:11px}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff;margin-left:6px;vertical-align:1px}
+.empty{color:var(--ink2);font-size:13px;padding:14px 0}
+
+/* ---------- map ---------- */
+.mapgrid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+#map{height:460px;border-radius:10px;background:#dfe9f0;border:1px solid var(--line)}
+.ctable{width:100%;border-collapse:collapse;font-size:13px}
+.ctable th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);text-align:right;padding:0 6px 8px;font-weight:600}
+.ctable th:first-child,.ctable td:first-child{text-align:left}
+.ctable td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.ctable td:first-child{font-weight:600}
+.ctable td small{display:block;font-weight:400;color:var(--ink2);font-size:11px}
+.maptip b{font-size:14px}
+.maptip table{margin-top:5px;border-collapse:collapse;font-size:12px}
+.maptip td{padding:1px 10px 1px 0}
+.maptip td:last-child{font-weight:700;text-align:right;padding-right:0}
+.maptip .cust{margin-top:5px;color:#51657a;max-width:230px;white-space:normal;line-height:1.35}
+.nomap{display:none;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+
+/* ---------- footer ---------- */
+.notes{margin-top:6px;font-size:12px;color:var(--ink2);line-height:1.6}
+.notes b{color:var(--ink)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:12px;color:var(--ink2)}
+
+/* ---------- login ---------- */
+#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#0d2a47 0%,#0e5e6b 100%);z-index:1000;padding:20px}
+#gate form{background:#fff;border-radius:18px;padding:34px 34px 28px;width:100%;max-width:400px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}
+#gate img{height:52px;max-width:240px;object-fit:contain;margin-bottom:6px}
+#gate h1{font-size:18px;margin:10px 0 4px}
+#gate p{margin:0 0 20px;color:var(--ink2);font-size:13px}
+#gate input{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;outline:none}
+#gate input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,134,.15)}
+#gate button{margin-top:12px;width:100%;font:inherit;font-weight:700;font-size:15px;padding:12px;border:0;border-radius:10px;
+  background:var(--navy);color:#fff;cursor:pointer}
+#gate button:disabled{opacity:.6;cursor:wait}
+#gate .err{color:var(--bad);font-size:13px;min-height:20px;margin-top:10px}
+#app{display:none}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){
+  .grid2,.mapgrid{grid-template-columns:1fr}
+  .titles{border-left:0;padding-left:0}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding:12px}
+}
+@media print{
+  body{background:#fff}.controls,#gate{display:none!important}
+  .card,.kpi,header.top{break-inside:avoid;box-shadow:none}.scroll{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ PASSWORD GATE ============ -->
+<div id="gate">
+  <form id="gateForm" autocomplete="off">
+    <div id="gateLogo"></div>
+    <h1>__TITLE__</h1>
+    <p>Enter the access password to view this dashboard.</p>
+    <input id="pw" type="password" placeholder="Password" autofocus aria-label="Password">
+    <button id="pwBtn" type="submit">View dashboard</button>
+    <div class="err" id="pwErr" role="alert"></div>
+  </form>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="app" class="wrap">
+  <header class="top">
+    <div class="brand" id="brand"></div>
+    <div class="titles">
+      <h1>SmartFleetDX Insights - Report Allocation Timesheet</h1>
+      <p id="asof"></p>
+    </div>
+    <div class="controls">
+      <div class="ctl"><label>Hours shown as</label>
+        <div class="seg" id="segView">
+          <button data-v="weekly">Per week</button><button data-v="monthly" class="on">Per month</button>
+        </div></div>
+      <div class="ctl"><label>Contracts included</label>
+        <div class="seg" id="segStatus">
+          <button data-v="active" class="on">Active</button><button data-v="paused">Active + Paused</button><button data-v="all">All</button>
+        </div></div>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card" style="margin-bottom:14px">
+    <h2>Team allocation vs. 60% limit</h2>
+    <p class="hint" id="peopleHint"></p>
+    <div class="legend">
+      <span><i style="background:var(--ok)"></i>Within limit</span>
+      <span><i style="background:var(--warn)"></i>Near limit (over 80% of it)</span>
+      <span><i style="background:var(--bad)"></i>Over limit</span>
+    </div>
+    <div class="bars people" id="people"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Hours spent on reports, by site</h2>
+      <p class="hint" id="siteHint"></p>
+      <div class="legend">
+        <span><i style="background:var(--c-sla)"></i>SLA</span>
+        <span><i style="background:var(--c-direct)"></i>Direct sales</span>
+        <span><i style="background:var(--c-foc)"></i>FOC</span>
+        <span><i style="background:var(--c-other)"></i>Not classified</span>
+      </div>
+      <div class="bars scroll" id="sites"></div>
+    </div>
+    <div class="card">
+      <h2>Hours spent on reports, by customer</h2>
+      <p class="hint" id="custHint"></p>
+      <div class="bars scroll" id="custs" style="margin-top:34px"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Where our contracts are</h2>
+    <p class="hint">Each circle is a country with active reporting. Bigger circle = more reports. Hover over a circle for the number of reports, customers and hours.</p>
+    <div class="mapgrid">
+      <div><div id="map"></div><div class="nomap" id="nomap"></div></div>
+      <div style="overflow:auto"><table class="ctable" id="ctable"></table></div>
+    </div>
+  </section>
+
+  <div class="notes card" style="margin-top:14px">
+    <b>How to read this dashboard</b><br>
+    <b>Contract</b> = one customer at one site. SLA includes SLA+ and SLA-. "Not classified" = contract type blank, TBC or "None" in the spreadsheet.<br>
+    <b>Report</b> = one line of the master sheet (one report produced at its own frequency). <b>Hours</b> are the actual time recorded for each report, per week or per month.<br>
+    <b>Allocation limit</b> = <span id="limitTxt"></span>. Team members above that share of their working time are flagged red. "Site team" reports are produced by the customer site and are not counted against our team.
+  </div>
+
+  <footer><span id="foot1"></span><span>Source: Master sheet - Report Allocation (BIA GROUP)</span></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+"use strict";
+const ENC = __PAYLOAD__;
+const LOGO = "__LOGO__";
+
+/* ======================= decrypt ======================= */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(password){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:b64(ENC.salt), iterations:ENC.iter, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const buf = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(ENC.iv)}, key, b64(ENC.ct));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (n, d=1) => (Math.round(n*10**d)/10**d).toLocaleString(undefined,{maximumFractionDigits:d});
+const wordmark = '<span class="wordmark">SmartFleet<b>DX</b></span>';
+
+/* ======================= logo ======================= */
+$("gateLogo").innerHTML = LOGO ? `<img alt="SmartFleetDX" src="${LOGO}">` : wordmark;
+$("brand").innerHTML    = LOGO ? `<img alt="SmartFleetDX" src="${LOGO}">` : wordmark;
+
+/* ======================= login ======================= */
+let DATA = null;
+async function tryUnlock(pw, silent){
+  try{
+    DATA = await decrypt(pw);
+  }catch(e){
+    if(!silent){
+      $("pwErr").textContent = (window.crypto && crypto.subtle) ? "Incorrect password. Please try again."
+        : "This page must be opened over https:// (or a local file) to unlock.";
+      const f = $("gateForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+    }
+    return false;
+  }
+  try{ sessionStorage.setItem("sfdx_pw", pw); }catch(e){}
+  $("gate").style.display = "none"; $("app").style.display = "block";
+  start();
+  return true;
+}
+$("gateForm").addEventListener("submit", async ev => {
+  ev.preventDefault(); $("pwErr").textContent = ""; $("pwBtn").disabled = true;
+  await tryUnlock($("pw").value, false);
+  $("pwBtn").disabled = false;
+});
+try{ const saved = sessionStorage.getItem("sfdx_pw"); if(saved) tryUnlock(saved, true); }catch(e){}
+
+/* ======================= model ======================= */
+const state = {view:"monthly", status:"active"};
+const COLORS = {SLA:"var(--c-sla)", Direct:"var(--c-direct)", FOC:"var(--c-foc)", Other:"var(--c-other)"};
+
+function category(contract){
+  const c = (contract || "").toLowerCase();
+  if(c.startsWith("sla")) return "SLA";
+  if(c.startsWith("direct")) return "Direct";
+  if(c === "foc") return "FOC";
+  return "Other";
+}
+const hrs = r => (state.view === "weekly" ? r.weekly : r.monthly) || 0;
+const per = () => state.view === "weekly" ? "week" : "month";
+
+function inScope(r){
+  const s = (r.status || "").toLowerCase();
+  if(state.status === "all") return true;
+  if(state.status === "paused") return s === "active" || s === "pause";
+  return s === "active";
+}
+function sumBy(rows, keyFn){
+  const m = new Map();
+  for(const r of rows){
+    const k = keyFn(r); if(!k) continue;
+    if(!m.has(k)) m.set(k, {key:k, hours:0, reports:0, rows:[]});
+    const o = m.get(k); o.hours += hrs(r); o.reports++; o.rows.push(r);
+  }
+  return [...m.values()];
+}
+const uniq = a => [...new Set(a.filter(Boolean))];
+
+/* ======================= render ======================= */
+function render(){
+  const S = DATA.settings;
+  const rows = DATA.rows.filter(inScope);
+  const totalHours = rows.reduce((a,r)=>a+hrs(r),0);
+
+  /* ---- KPIs: contracts = distinct customer + site ---- */
+  const contracts = new Map();
+  for(const r of rows){
+    const k = (r.site||"") + "||" + (r.customer||"");
+    const cur = contracts.get(k);
+    if(!cur || (category(cur.contract)==="Other" && category(r.contract)!=="Other")) contracts.set(k, r);
+  }
+  const byCat = {SLA:[], Direct:[], FOC:[], Other:[]};
+  for(const r of contracts.values()) byCat[category(r.contract)].push(r);
+  const nCountries = l => uniq(l.map(r=>r.country).filter(c=>c && c!=="All")).length;
+  const slaPlus = byCat.SLA.filter(r=>/^sla\+/i.test(r.contract)).length;
+  const slaMinus = byCat.SLA.filter(r=>/^sla-/i.test(r.contract)).length;
+  const slaOther = byCat.SLA.length - slaPlus - slaMinus;
+  const tile = (label, val, sub, color) =>
+    `<div class="kpi" style="border-top-color:${color}"><div class="lbl">${label}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
+  $("kpis").innerHTML =
+    tile("SLA contracts", byCat.SLA.length,
+         `SLA+ ${slaPlus} &middot; SLA- ${slaMinus}` + (slaOther ? ` &middot; unconfirmed ${slaOther}` : ""), COLORS.SLA) +
+    tile("Direct sales", byCat.Direct.length, `across ${nCountries(byCat.Direct)} countries`, COLORS.Direct) +
+    tile("FOC (free of charge)", byCat.FOC.length, `across ${nCountries(byCat.FOC)} countr${nCountries(byCat.FOC)===1?"y":"ies"}`, COLORS.FOC) +
+    tile("Reports produced", rows.length, `${uniq(rows.map(r=>r.customer)).length} customers &middot; ${uniq(rows.map(r=>r.site)).length} sites`, "var(--ink2)") +
+    tile(`Hours per ${per()}`, fmt(totalHours, 1), `spent on reporting${byCat.Other.length?` &middot; ${byCat.Other.length} unclassified contract${byCat.Other.length>1?"s":""}`:""}`, "var(--ink2)");
+
+  /* ---- People vs limit ---- */
+  const capacity = state.view === "weekly" ? S.weekly_hours : S.monthly_hours;
+  const limitH = capacity * S.limit;
+  const pct = Math.round(S.limit*100);
+  $("peopleHint").textContent =
+    `Each person's reporting hours per ${per()}. The red dashed line is the ${pct}% limit: ${fmt(limitH,1)} h of a ${fmt(capacity,1)} h ${per()}.`;
+  $("limitTxt").textContent =
+    `${pct}% of total working time (${fmt(S.weekly_hours,0)} h per week, about ${fmt(S.monthly_hours,0)} h per month, so ${fmt(S.weekly_hours*S.limit,1)} h per week / ${fmt(S.monthly_hours*S.limit,0)} h per month)`;
+  const people = sumBy(rows.filter(r=>r.pic && !S.non_person_pics.includes(r.pic)), r=>r.pic)
+    .sort((a,b)=>b.hours-a.hours);
+  const pmax = Math.max(limitH*1.25, ...people.map(p=>p.hours*1.05), 1);
+  $("people").innerHTML = people.length ? people.map((p,idx)=>{
+    const share = p.hours/limitH;
+    const [col, tag] = share>1 ? ["var(--bad)","Over limit"] : share>0.8 ? ["var(--warn)","Near limit"] : ["var(--ok)","Within limit"];
+    return `<div class="brow" title="${esc(p.key)}: ${fmt(p.hours,2)} h per ${per()} across ${p.reports} reports">
+      <div class="name">${esc(p.key)}<small><span class="pill" style="background:${col};margin:2px 0 0">${tag}</span></small></div>
+      <div class="track"><div class="fill" style="width:${p.hours/pmax*100}%;background:${col}"></div>
+        <div class="limitline" style="left:${limitH/pmax*100}%">${idx===0?`<span>${pct}% limit</span>`:""}</div></div>
+      <div class="num">${fmt(p.hours,1)} h<small>${fmt(p.hours/capacity*100,0)}% of working time &middot; ${p.reports} report${p.reports===1?"":"s"}</small></div></div>`;
+  }).join("") : `<div class="empty">No team data for this selection.</div>`;
+
+  /* ---- Sites ---- */
+  const sites = sumBy(rows, r=>r.site).filter(s=>s.hours>0).sort((a,b)=>b.hours-a.hours);
+  $("siteHint").textContent = `Total report hours per ${per()} at each site (${sites.length} sites with recorded time).`;
+  barList("sites", sites, s=>{
+    const cats = uniq(s.rows.map(r=>category(r.contract)));
+    const cat = cats.find(c=>c!=="Other") || "Other";
+    const custs = uniq(s.rows.map(r=>r.customer));
+    return {color:COLORS[cat], sub:`${custs.join(", ")} &middot; ${uniq(s.rows.map(r=>r.country)).join(", ")}`};
+  });
+
+  /* ---- Customers ---- */
+  const custs = sumBy(rows, r=>r.customer).filter(s=>s.hours>0).sort((a,b)=>b.hours-a.hours);
+  $("custHint").textContent = `Total report hours per ${per()} for each customer (${custs.length} customers with recorded time).`;
+  barList("custs", custs, c=>({color:"var(--navy)", sub:`${uniq(c.rows.map(r=>r.site)).length} site(s) &middot; ${c.reports} report${c.reports===1?"":"s"}`}));
+
+  renderMap(rows);
+  $("asof").textContent = `Spreadsheet last updated ${DATA.meta.source_modified} · dashboard refreshed ${DATA.meta.built}`;
+  $("foot1").textContent = `${DATA.meta.row_count} report lines read from the master sheet`;
+}
+
+function barList(id, items, meta){
+  const max = Math.max(...items.map(i=>i.hours), 1);
+  $(id).innerHTML = items.length ? items.map(i=>{
+    const m = meta(i);
+    return `<div class="brow" title="${esc(i.key)}: ${fmt(i.hours,2)} h per ${per()}">
+      <div class="name">${esc(i.key)}<small>${m.sub}</small></div>
+      <div class="track"><div class="fill" style="width:${i.hours/max*100}%;background:${m.color}"></div></div>
+      <div class="num">${fmt(i.hours,1)} h</div></div>`;
+  }).join("") : `<div class="empty">No hours recorded for this selection.</div>`;
+}
+
+/* ======================= map ======================= */
+let map, layer;
+function renderMap(rows){
+  const geo = DATA.geo;
+  const byC = sumBy(rows.filter(r=>geo[r.country]), r=>r.country).sort((a,b)=>b.reports-a.reports);
+  const unmapped = rows.filter(r=>!geo[r.country]);
+
+  $("ctable").innerHTML = `<thead><tr><th>Country</th><th>Reports</th><th>Customers</th><th>Hours/${per()}</th></tr></thead><tbody>` +
+    byC.map(c=>{const cu=uniq(c.rows.map(r=>r.customer));
+      return `<tr><td>${esc(c.key)}<small>${esc(cu.join(", "))}</small></td><td>${c.reports}</td><td>${cu.length}</td><td>${fmt(c.hours,1)}</td></tr>`;}).join("") + `</tbody>`;
+  const nm = $("nomap");
+  if(unmapped.length){ nm.style.display="block";
+    nm.textContent = `${unmapped.length} report line(s) are not shown on the map because no single country is set (${uniq(unmapped.map(r=>r.country||"blank")).join(", ")}).`;
+  } else nm.style.display="none";
+
+  if(typeof L === "undefined"){ $("map").innerHTML = '<div class="empty" style="padding:20px">The map could not load (no internet access to the map service). The table on the right has the same information.</div>'; return; }
+  if(!map){
+    map = L.map("map",{scrollWheelZoom:false,worldCopyJump:true,minZoom:2}).setView([5,10],3);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+      {attribution:"&copy; OpenStreetMap contributors &copy; CARTO",maxZoom:8}).addTo(map);
+    layer = L.layerGroup().addTo(map);
+  }
+  layer.clearLayers();
+  const maxR = Math.max(...byC.map(c=>c.reports),1);
+  const pts = [];
+  for(const c of byC){
+    const g = geo[c.key]; pts.push([g.lat,g.lng]);
+    const cu = uniq(c.rows.map(r=>r.customer));
+    const nSites = uniq(c.rows.map(r=>r.site)).length;
+    const radius = 11 + 24*Math.sqrt(c.reports/maxR);
+    const mk = L.circleMarker([g.lat,g.lng],{radius,color:"#12355b",weight:2,fillColor:"#0e7c86",fillOpacity:.72}).addTo(layer);
+    mk.bindTooltip(
+      `<div class="maptip"><b>${esc(c.key)}</b><table>
+        <tr><td>Reports</td><td>${c.reports}</td></tr>
+        <tr><td>Customers</td><td>${cu.length}</td></tr>
+        <tr><td>Sites</td><td>${nSites}</td></tr>
+        <tr><td>Hours per ${per()}</td><td>${fmt(c.hours,1)}</td></tr></table>
+        <div class="cust">${esc(cu.join(", "))}</div></div>`, {direction:"top",sticky:false,opacity:1});
+    L.marker([g.lat,g.lng],{interactive:false,icon:L.divIcon({className:"",iconSize:[0,0],
+      html:`<div style="transform:translate(-50%,-50%);color:#fff;font:800 13px 'Segoe UI',sans-serif;pointer-events:none">${c.reports}</div>`})}).addTo(layer);
+  }
+  if(pts.length) map.fitBounds(pts,{padding:[40,40],maxZoom:5});
+  setTimeout(()=>map.invalidateSize(),50);
+}
+
+/* ======================= controls / start ======================= */
+function wire(segId, key){
+  $(segId).addEventListener("click", ev=>{
+    const b = ev.target.closest("button"); if(!b) return;
+    state[key] = b.dataset.v;
+    [...$(segId).children].forEach(x=>x.classList.toggle("on", x===b));
+    render();
+  });
+}
+function start(){ wire("segView","view"); wire("segStatus","status"); render(); }
+</script>
+</body>
+</html>
