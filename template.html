@@ -173,23 +173,23 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-
 
 <!-- ============ PASSWORD GATE ============ -->
 <div id="gate">
-  <form id="gateForm" method="post" action="/login" autocomplete="off">
+  <form id="gateForm" autocomplete="off">
     <div id="gateLogo"></div>
     <h1>__TITLE__</h1>
     <p>Enter the access password to view this dashboard.</p>
-    <input id="pw" name="password" type="password" required maxlength="512" placeholder="Password" autofocus aria-label="Password">
+    <input id="pw" type="password" placeholder="Password" autofocus aria-label="Password">
     <button id="pwBtn" type="submit">View dashboard</button>
-    <div class="err" id="pwErr" role="alert">__LOGIN_ERROR__</div>
+    <div class="err" id="pwErr" role="alert"></div>
   </form>
 </div>
 
 <!-- ============ DASHBOARD ============ -->
-<div id="app" class="wrap" data-unlocked="__UNLOCKED__">
+<div id="app" class="wrap">
   <header class="top">
     <div class="brand" id="brand"></div>
     <div class="titles">
       <h1>SmartFleetDX Insights - Report Allocation Timesheet</h1>
-      <p id="asof" role="status">Connecting to Smartsheet...</p>
+      <p id="asof"></p>
     </div>
     <div class="controls">
       <div class="ctl"><label>Hours shown as</label>
@@ -257,13 +257,25 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-
     <b>Allocation limit</b> = <span id="limitTxt"></span>. Team members above that share of their working time are flagged red. "Site team" reports are produced by the customer site and are not counted against our team.
   </div>
 
-  <footer><span id="foot1"></span><span>Source: Smartsheet - Report Allocation</span></footer>
+  <footer><span id="foot1"></span><span>Source: Master sheet - Report Allocation (BIA GROUP)</span></footer>
 </div>
 
 <script>
 "use strict";
+const ENC = __PAYLOAD__;
 const LOGO = "__LOGO__";
 
+/* ======================= decrypt ======================= */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(password){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:b64(ENC.salt), iterations:ENC.iter, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const buf = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(ENC.iv)}, key, b64(ENC.ct));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -275,6 +287,29 @@ $("brand").innerHTML = logoHtml;
 
 /* ======================= login ======================= */
 let DATA = null;
+async function tryUnlock(pw, silent){
+  try{
+    DATA = await decrypt(pw);
+  }catch(e){
+    if(!silent){
+      $("pwErr").textContent = (window.crypto && crypto.subtle) ? "Incorrect password. Please try again."
+        : "This page must be opened over https:// (or a local file) to unlock.";
+      const f = $("gateForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+    }
+    return false;
+  }
+  try{ sessionStorage.setItem("sfdx_pw", pw); }catch(e){}
+  $("gate").style.display = "none"; $("app").style.display = "block";
+  start();
+  return true;
+}
+$("gateForm").addEventListener("submit", async ev => {
+  ev.preventDefault(); $("pwErr").textContent = ""; $("pwBtn").disabled = true;
+  await tryUnlock($("pw").value, false);
+  $("pwBtn").disabled = false;
+});
+try{ const saved = sessionStorage.getItem("sfdx_pw"); if(saved) tryUnlock(saved, true); }catch(e){}
+
 /* ======================= model ======================= */
 const state = {view:"monthly", status:"active"};
 const COLORS = {SLA:"#38bdf8", Direct:"#818cf8", FOC:"#fbbf24", Other:"#64748b"};
@@ -287,8 +322,7 @@ function category(contract){
   if(c === "foc") return "FOC";
   return "Other";
 }
-const hourValue = r => r[state.view + (DATA.settings.hours_basis === "target" ? "_target" : "")];
-const hrs = r => hourValue(r) ?? 0;
+const hrs = r => (state.view === "weekly" ? r.weekly : r.monthly) || 0;
 const per = () => state.view === "weekly" ? "week" : "month";
 
 function inScope(r){
@@ -313,7 +347,6 @@ function render(){
   const S = DATA.settings;
   const rows = DATA.rows.filter(inScope);
   const totalHours = rows.reduce((a,r)=>a+hrs(r),0);
-  const missingHours = rows.filter(r=>hourValue(r)==null).length;
 
   /* ---- KPIs: contracts = distinct customer + site ---- */
   const contracts = new Map();
@@ -332,7 +365,7 @@ function render(){
     tile("Direct sales", byCat.Direct.length, `across ${nCountries(byCat.Direct)} countr${nCountries(byCat.Direct)===1?"y":"ies"}`, COLORS.Direct) +
     tile("FOC (free of charge)", byCat.FOC.length, `across ${nCountries(byCat.FOC)} countr${nCountries(byCat.FOC)===1?"y":"ies"}`, COLORS.FOC) +
     tile("Reports produced", rows.length, `${uniq(rows.map(r=>r.customer)).length} customers &middot; ${uniq(rows.map(r=>r.site)).length} sites`, "#94a3b8") +
-    tile(`Hours per ${per()}`, fmt(totalHours, 1), `${DATA.settings.hours_basis === "target" ? "planned" : "actual"} reporting hours${missingHours ? ` &middot; ${missingHours} missing` : ""}${byCat.Other.length?` &middot; ${byCat.Other.length} unclassified contract${byCat.Other.length>1?"s":""}`:""}`, "#e2e8f0");
+    tile(`Hours per ${per()}`, fmt(totalHours, 1), `spent on reporting${byCat.Other.length?` &middot; ${byCat.Other.length} unclassified contract${byCat.Other.length>1?"s":""}`:""}`, "#e2e8f0");
 
   /* ---- People vs limit ---- */
   const capacity = state.view === "weekly" ? S.weekly_hours : S.monthly_hours;
@@ -347,7 +380,7 @@ function render(){
   const pmax = Math.max(limitH*1.25, ...people.map(p=>p.hours*1.05), 1);
   $("people").innerHTML = people.length ? people.map((p,idx)=>{
     const share = p.hours/limitH;
-    const [col, tag] = p.rows.some(r=>hourValue(r)==null) ? ["#94a3b8","Incomplete hours"] : share>1 ? ["#f87171","Over limit"] : share>0.8 ? ["#fbbf24","Near limit"] : ["#34d399","Within limit"];
+    const [col, tag] = share>1 ? ["#f87171","Over limit"] : share>0.8 ? ["#fbbf24","Near limit"] : ["#34d399","Within limit"];
     return `<div class="brow" title="${esc(p.key)}: ${fmt(p.hours,2)} h per ${per()} across ${p.reports} reports">
       <div class="name">${esc(p.key)}<small><span class="pill" style="background:${col}">${tag}</span></small></div>
       <div class="track"><div class="fill" style="width:${p.hours/pmax*100}%;background:linear-gradient(90deg,${col}99,${col})"></div>
@@ -365,7 +398,7 @@ function render(){
   $("siteHint").textContent = `Total report hours per ${per()} at each site (${sites.length} sites with recorded time).`;
   barList("sites", sites, s=>{
     const cat = uniq(s.rows.map(r=>category(r.contract))).find(c=>c!=="Other") || "Other";
-    return {color:COLORS[cat], sub:`${esc(uniq(s.rows.map(r=>r.customer)).join(", "))} &middot; ${esc(uniq(s.rows.map(r=>r.country)).join(", "))}`};
+    return {color:COLORS[cat], sub:`${uniq(s.rows.map(r=>r.customer)).join(", ")} &middot; ${uniq(s.rows.map(r=>r.country)).join(", ")}`};
   });
 
   /* ---- Customers ---- */
@@ -374,7 +407,7 @@ function render(){
   barList("custs", custs, c=>({color:"#38bdf8", grad:true, sub:`${uniq(c.rows.map(r=>r.site)).length} site(s) &middot; ${c.reports} report${c.reports===1?"":"s"}`}));
 
   renderMap(rows);
-  $("asof").textContent = `Sheet last updated ${DATA.meta.source_modified} · dashboard refreshed ${DATA.meta.built}`;
+  $("asof").textContent = `Spreadsheet last updated ${DATA.meta.source_modified} · dashboard refreshed ${DATA.meta.built}`;
   $("foot1").textContent = `${DATA.meta.row_count} report lines read from the master sheet`;
 }
 
@@ -432,7 +465,7 @@ const featNames = f => { const p=f.properties||{}; return [p.name,p.NAME,p.ADMIN
 const mixColor = t => { const a=[29,111,165], b=[56,189,248]; return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")"; };
 
 function renderMap(rows){
-  const geo = Object.assign(Object.create(null), DATA.geo);
+  const geo = DATA.geo;
   const byC = sumBy(rows.filter(r=>geo[r.country]), r=>r.country).sort((a,b)=>b.reports-a.reports);
   const unmapped = rows.filter(r=>!geo[r.country]);
   const nm = $("nomap");
@@ -550,27 +583,6 @@ function wire(segId, key){
   });
 }
 function start(){ wire("segView","view"); wire("segStatus","status"); render(); }
-if ($("app").dataset.unlocked === "1") {
-  $("gate").style.display="none"; $("app").style.display="block";
-  let delay=60000;
-  async function poll(){
-    try {
-      const response=await fetch("/api/dashboard", {cache:"no-store",signal:AbortSignal.timeout(25000)});
-      if(response.status===401){location.replace("/");return;}
-      const payload=await response.json();
-      delay=1000*(payload.refresh_seconds||60);
-      if(!response.ok)throw Error(payload.error||"Unable to read Smartsheet.");
-      const first=!DATA, changed=first||DATA.meta.version!==payload.meta.version;
-      DATA=payload;
-      if(first)start(); else if(changed)render();
-      $("asof").textContent=(DATA.meta.warning?DATA.meta.warning+" | Showing last successful read. | ":"")+
-        "Sheet last updated: "+DATA.meta.source_modified+" | Last checked: "+DATA.meta.built+
-        " | "+(DATA.settings.hours_basis==="target"?"Planned hours":"Actual hours");
-    } catch(err) { $("asof").textContent=err.message+(DATA?" Showing previously loaded data.":""); }
-    setTimeout(poll,delay);
-  }
-  poll();
-}
 </script>
 </body>
 </html>
