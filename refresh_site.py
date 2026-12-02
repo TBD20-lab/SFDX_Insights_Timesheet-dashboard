@@ -16,4 +16,6 @@ with tempfile.TemporaryDirectory() as tmp:
 out = HERE / "docs" / "index.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")
+import json
+(out.parent / "data.json").write_text(json.dumps(bd.LAST_ENC), encoding="utf-8")   # used by the Refresh button
 print(f"Dashboard built: {n} report rows")

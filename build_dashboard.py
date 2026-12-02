@@ -259,6 +259,9 @@ def find_logo(cfg: dict, cli_logo: str | None) -> Path | None:
 
 
 # --------------------------------------------------------------------------- #
+LAST_ENC = None   # encrypted payload of the last build (also written to data.json)
+
+
 def build_html(xlsx: Path, password: str, cfg: dict, logo: Path | None = None,
                modified: dt.datetime | None = None) -> tuple[str, int]:
     """Core builder (also used by the Azure Function). Returns (html, row_count)."""
@@ -281,7 +284,8 @@ def build_html(xlsx: Path, password: str, cfg: dict, logo: Path | None = None,
             "row_count": len(rows),
         },
     }
-    enc = encrypt(json.dumps(payload, ensure_ascii=False).encode("utf-8"), password)
+    global LAST_ENC
+    enc = LAST_ENC = encrypt(json.dumps(payload, ensure_ascii=False).encode("utf-8"), password)
     html = (HERE / "template.html").read_text(encoding="utf-8")
     html = (html.replace("__TITLE__", cfg["title"])
                 .replace("__LOGO__", logo_data_uri(logo))
@@ -309,6 +313,7 @@ def main():
     out = Path(args.out or HERE / cfg.get("output", "docs/index.html"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
+    (out.parent / "data.json").write_text(json.dumps(LAST_ENC), encoding="utf-8")
     print(f"OK  {n} report rows  ->  {out}")
     if not logo:
         print("Note: no logo found - drop your logo at assets/logo.png and re-run.")
