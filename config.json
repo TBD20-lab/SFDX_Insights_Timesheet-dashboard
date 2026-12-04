@@ -28,7 +28,8 @@
     "weekly_target": "Weekly Target Time (hrs)",
     "monthly": "Monthly Actual (hrs)",
     "monthly_target": "Monthly Target (hrs)",
-    "remarks": "Remarks"
+    "remarks": "Remarks",
+    "pic_backup": "PIC_Backup"
   },
   "country_positions": {
     "Zambia": {

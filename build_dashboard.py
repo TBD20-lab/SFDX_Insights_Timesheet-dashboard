@@ -174,6 +174,8 @@ def read_rows(xlsx: Path, cfg: dict) -> list[dict]:
             if 0 <= xl_row - 2 < len(df) and c0 < df.shape[1]:
                 df.iat[xl_row - 2, c0] = txt
 
+    OPTIONAL = {"pic_backup"}            # included when present, never required
+    cols = {k: v for k, v in cols.items() if k not in OPTIONAL or v in df.columns}
     missing = [v for v in cols.values() if v not in df.columns]
     if missing:
         sys.exit(
@@ -182,7 +184,7 @@ def read_rows(xlsx: Path, cfg: dict) -> list[dict]:
         )
 
     text_fields = ["platform", "site", "customer", "contract", "report", "country",
-                   "frequency", "status", "submission", "pic", "remarks"]
+                   "frequency", "status", "submission", "pic", "pic_backup", "remarks"]
     num_fields = ["fleet", "actual", "target", "weekly", "weekly_target",
                   "monthly", "monthly_target"]
 
